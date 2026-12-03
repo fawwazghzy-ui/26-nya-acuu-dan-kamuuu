@@ -21,7 +21,7 @@
    ========================================================== */
 
 const MEMORY_DATA = {
-  januari: {},
+  januari: {title: Membuka Tahun iniii},
   februari: {},
   maret: {},
   april: {},
