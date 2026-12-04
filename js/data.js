@@ -31,7 +31,7 @@ const MEMORY_DATA = {
 const DEFAULT_DATES = { jadian: '4 Maret 2026', juli: '18 Juli 2026' };
 
 /* Pesan ulang tahun (halaman Juli). Kosongkan = tampil petunjuk. Isi sendiri ya ♡ */
-const BIRTHDAY_MESSAGE = '';
+const BIRTHDAY_MESSAGE = 'Selamat ulangg tahunn ya sayangg yang ke 18, sesuai bangett dengan tanggal lahir kamuu hehehe, fawwaz senang bangettt bisa ngasih hari sesuatu ke kamu di hari yang spesial dan semoga kamu ngerasain apa yang fawwaz rasain juga yakk:) ';
 
 /* Kalimat kecil di bawah nama bulan (boleh diubah) */
 const MONTH_SUBTITLES = {
