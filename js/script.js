@@ -1,4 +1,4 @@
-/* 2026 NYA KITAA — logika halaman + animasi. Data opsional ada di js/data.js */
+/* 2026 NYA KITAA — buku cerita interaktif (slide). Data opsional ada di js/data.js */
 (function () {
   'use strict';
 
@@ -8,77 +8,52 @@
   var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
   var reduce = mq('(prefers-reduced-motion: reduce)');
   var canHover = mq('(hover: hover) and (pointer: fine)');
-
-  var months = $('months'), gallery = $('gallery'), monthHead = $('monthHead');
-  var modal = $('modal'), mBox = modal.querySelector('.m-box'), mFrame = $('mFrame'), mText = modal.querySelector('.m-text');
-  var current = 0, openIndex = -1, lastFocus = null, revealed = false;
-
-  /* ==========================================================
-     DETEKSI FOTO OTOMATIS
-     Mencari assets/photos/<bulan>/1.jpg, 2.jpg, 3.jpg ... sampai nomor yang tidak ada.
-     Ekstensi: jpg, jpeg, png, webp (huruf kecil & BESAR).
-     ========================================================== */
-  var EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
-  var MAX_PER_MONTH = 100;
-  var cache = {}, scanning = {}, lastExt = 'jpg';
-
-  function metaOf(slug, n) {
-    var m = (typeof MEMORY_DATA !== 'undefined' && MEMORY_DATA[slug]) || {};
-    return (m && !Array.isArray(m) && m[n]) || {};
-  }
-  function tryLoad(url) {
-    return new Promise(function (resolve) {
-      var im = new Image();
-      im.onload = function () { resolve(true); };
-      im.onerror = function () { resolve(false); };
-      im.src = url;
-    });
-  }
-  function findPhoto(slug, n) {
-    var order = [lastExt].concat(EXTS.filter(function (e) { return e !== lastExt; }));
-    var k = 0;
-    function next() {
-      if (k >= order.length) return Promise.resolve(null);
-      var ext = order[k++];
-      var url = './assets/photos/' + slug + '/' + n + '.' + ext;
-      return tryLoad(url).then(function (ok) {
-        if (ok) { lastExt = ext; return url; }
-        return next();
-      });
-    }
-    return next();
-  }
-  function scanMonth(i) {
-    var slug = slugOf(i);
-    if (cache[slug]) return Promise.resolve(cache[slug]);
-    if (scanning[slug]) return scanning[slug];
-    var list = [];
-    function step(n) {
-      if (n > MAX_PER_MONTH) return Promise.resolve();
-      return findPhoto(slug, n).then(function (url) {
-        if (!url) return;
-        var m = metaOf(slug, n);
-        list.push({ n: n, src: url, title: m.title || '', date: m.date || '', story: m.story || '' });
-        return step(n + 1);
-      });
-    }
-    scanning[slug] = step(1).then(function () {
-      cache[slug] = list;
-      delete scanning[slug];
-      return list;
-    });
-    return scanning[slug];
-  }
-  function photosOf(i) { return cache[slugOf(i)] || []; }
-
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
   var MISSING = '<div class="missing">Foto belum ditemukan ♡</div>';
+  var stage = $('stage'), monthsNav = $('months');
 
-  /* ==========================================================
+  /* ===== DETEKSI FOTO OTOMATIS: assets/photos/<kunci>/1.jpg, 2.jpg, ... ===== */
+  var EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+  var cache = {}, scanning = {}, lastExt = 'jpg';
+  function metaOf(key, n) {
+    var m = (typeof MEMORY_DATA !== 'undefined' && MEMORY_DATA[key]) || {};
+    return (m && m[n]) || {};
+  }
+  function tryLoad(url) {
+    return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(true); }; im.onerror = function () { ok(false); }; im.src = url; });
+  }
+  function findPhoto(key, n) {
+    var order = [lastExt].concat(EXTS.filter(function (e) { return e !== lastExt; })), k = 0;
+    function next() {
+      if (k >= order.length) return Promise.resolve(null);
+      var ext = order[k++], url = './assets/photos/' + key + '/' + n + '.' + ext;
+      return tryLoad(url).then(function (ok) { if (ok) { lastExt = ext; return url; } return next(); });
+    }
+    return next();
+  }
+  function scan(key) {
+    if (cache[key]) return Promise.resolve(cache[key]);
+    if (scanning[key]) return scanning[key];
+    var list = [], dd = (typeof DEFAULT_DATES !== 'undefined' && DEFAULT_DATES[key]) || '';
+    function step(n) {
+      if (n > 100) return Promise.resolve();
+      return findPhoto(key, n).then(function (url) {
+        if (!url) return;
+        var m = metaOf(key, n);
+        list.push({ n: n, src: m.src || url, title: m.title || '', date: m.date || dd, time: m.time || '', place: m.place || '', story: m.story || '' });
+        return step(n + 1);
+      });
+    }
+    scanning[key] = step(1).then(function () { cache[key] = list; delete scanning[key]; return list; });
+    return scanning[key];
+  }
+  var photos = function (key) { return cache[key] || []; };
+
+    /* ==========================================================
      EFEK: ping (cincin) + ledakan hati/bintang saat klik
      ========================================================== */
   var fx = document.createElement('div');
@@ -134,7 +109,7 @@
   }
 
   /* ----- Judul: huruf muncul satu-satu (blur → tajam), bisa "dicolek" ----- */
-  (function splitTitle() {
+  function splitTitle() {
     var h = document.querySelector('.title');
     if (!h) return;
     h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
@@ -164,248 +139,329 @@
         if (t.classList && t.classList.contains('ch') && t.classList.contains('done') && !t.classList.contains('jig')) t.classList.add('jig');
       });
     }
-  })();
-
-  /* ----- Buka cerita (A → B → C → F) ----- */
-  function reveal(target) {
-    if (!revealed) {
-      ['pengantar', 'arsip', 'penutup'].forEach(function (id) { $(id).hidden = false; });
-      revealed = true;
-    }
-    var el = $(target || 'pengantar');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('openBtn').addEventListener('click', function () {
-    var r = this.getBoundingClientRect();
-    if (!reduce) burst(r.left + r.width / 2, r.top + r.height / 2, 16);
-    reveal('pengantar');
-  });
-  document.querySelectorAll('a[href="#arsip"]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); reveal('arsip'); });
-  });
 
-  /* ----- Navigasi bulan (dibuat sekali, lalu hanya di-update) ----- */
-  function buildMonths() {
-    months.innerHTML = NAMES.map(function (n, i) {
-      return '<button type="button" data-i="' + i + '" style="--k:' + i + '"><span class="t">' + n + '</span><span class="n"></span></button>';
-    }).join('');
-  }
-  function syncMonths() {
-    var bs = months.querySelectorAll('button');
-    for (var k = 0; k < bs.length; k++) {
-      var b = bs[k], i = Number(b.dataset.i);
-      if (i === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-      var c = (cache[slugOf(i)] || []).length;
-      b.querySelector('.n').textContent = c ? c : '';
+
+
+  /* ===== Efek tambahan: konfeti ===== */
+  var CONF = ['#f5a6c1', '#8abbd9', '#ffc978', '#ffe69a', '#e78eaa'];
+  function confetti(n) {
+    if (reduce || !fx.animate) return;
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.background = CONF[i % CONF.length];
+      c.style.left = (Math.random() * 100) + 'vw';
+      c.style.borderRadius = i % 3 ? '2px' : '50%';
+      document.body.appendChild(c);
+      var dx = (Math.random() - .5) * 160, dur = 2200 + Math.random() * 1800;
+      (function (el, dx, dur) {
+        var a = el.animate([{ transform: 'translate(0,-20px) rotate(0)', opacity: 1 },
+          { transform: 'translate(' + dx + 'px,' + (innerHeight + 30) + 'px) rotate(' + (Math.random() * 900 - 450) + 'deg)', opacity: .9 }],
+          { duration: dur, delay: Math.random() * 600, easing: 'cubic-bezier(.3,.5,.6,1)', fill: 'forwards' });
+        a.onfinish = function () { el.remove(); };
+      })(c, dx, dur);
     }
   }
-  var swapTimer = 0;
-  function goMonth(i) {
-    if (i === current) return;
-    current = i;
-    syncMonths();
-    clearTimeout(swapTimer);
-    if (reduce) { renderMonth(); return; }
-    gallery.classList.add('out');
-    monthHead.classList.add('out');
-    swapTimer = setTimeout(function () {
-      renderMonth();
-      gallery.classList.remove('out');
-      monthHead.classList.remove('out');
-    }, 260);
-  }
-  months.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-i]');
-    if (!b) return;
-    pop(b);
-    goMonth(Number(b.dataset.i));
-  });
+  function centerOf(el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  function celebrate(el, n) { var p = centerOf(el); if (!reduce) { burst(p[0], p[1], n || 16); ring(p[0], p[1], '#f5a6c1'); } }
 
-  /* ----- Kartu muncul saat masuk layar (blur → tajam, berurutan) ----- */
-  var io = null;
-  function observeCards() {
-    var cards = gallery.querySelectorAll('.card');
-    if (io) { io.disconnect(); io = null; }
-    if (reduce || !('IntersectionObserver' in window)) {
-      for (var k = 0; k < cards.length; k++) cards[k].classList.add('in');
-      return;
-    }
-    io = new IntersectionObserver(function (entries) {
-      var n = 0;
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var c = en.target;
-        io.unobserve(c);
-        c.style.transitionDelay = (n++ * 90) + 'ms';
-        c.classList.add('in');
-        setTimeout(function () { c.style.transitionDelay = ''; }, 1400);
-      });
-    }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
-    for (var j = 0; j < cards.length; j++) io.observe(cards[j]);
+  /* ===== Typewriter ===== */
+  var tw = 0, twEl = null, twText = '';
+  function finishType() { if (tw) { clearInterval(tw); tw = 0; if (twEl) { twEl.textContent = twText; twEl.classList.remove('typing'); } } }
+  function typeInto(el, text, speed) {
+    finishType();
+    if (!el) return;
+    if (reduce || !text) { el.textContent = text; return; }
+    twEl = el; twText = text;
+    var i = 0; el.textContent = ''; el.classList.add('typing');
+    tw = setInterval(function () {
+      i++; el.textContent = text.slice(0, i);
+      if (i >= text.length) { clearInterval(tw); tw = 0; el.classList.remove('typing'); }
+    }, speed || 26);
   }
 
-  /* ----- Render bulan + galeri ----- */
-  function renderMonth() {
-    var name = NAMES[current], slug = slugOf(current);
-    syncMonths();
-    $('monthTitle').textContent = name;
-    $('monthSub').textContent = (typeof MONTH_SUBTITLES !== 'undefined' && MONTH_SUBTITLES[slug]) || '';
-
-    if (!cache[slug]) {                       // belum dicek → cari fotonya dulu
-      $('monthCount').textContent = '';
-      gallery.innerHTML = '<div class="empty"><b>Memuat foto… ✿</b><p>Sebentar ya.</p></div>';
-      var mine = current;
-      scanMonth(mine).then(function () {
-        syncMonths();
-        if (current === mine) renderMonth();
-      });
-      return;
-    }
-
-    var list = cache[slug];
-    $('monthCount').textContent = list.length ? list.length + ' foto kenangan' : '';
-    if (!list.length) {
-      gallery.innerHTML = '<div class="empty"><b>Belum ada foto di bulan ' + name + ' ✿</b>' +
-        '<p>Bagian ini masih menunggu cerita barunya.</p></div>';
-      return;
-    }
-    gallery.innerHTML = list.map(function (p, i) {
-      var label = p.title || (name + ' · foto ' + p.n);
-      var cap = (p.title || p.date)
-        ? '<div class="cap">' + (p.title ? '<strong>' + esc(p.title) + '</strong>' : '') +
-          (p.date ? '<small>' + esc(p.date) + '</small>' : '') + '</div>'
-        : '';
-      return '<button type="button" class="card" data-i="' + i + '" aria-label="Buka kenangan: ' + esc(label) + '">' +
-        '<div class="frame"><img src="' + esc(p.src) + '" alt="' + esc(label) + '" loading="lazy"></div>' + cap + '</button>';
-    }).join('');
-    gallery.querySelectorAll('img').forEach(function (img) {
-      img.addEventListener('error', function () { img.outerHTML = MISSING; });
-    });
-    observeCards();
-  }
-
-  /* ----- Kartu miring 3D mengikuti kursor + kilau ----- */
-  if (canHover && !reduce) {
-    gallery.addEventListener('pointermove', function (e) {
-      var c = e.target.closest('.card');
-      if (!c) return;
-      var f = c.querySelector('.frame');
-      if (!f) return;
-      var r = c.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      f.style.setProperty('--ry', ((px - 0.5) * 16).toFixed(2) + 'deg');
-      f.style.setProperty('--rx', ((0.5 - py) * 16).toFixed(2) + 'deg');
-      f.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
-      f.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
-    });
-    gallery.addEventListener('pointerout', function (e) {
-      var c = e.target.closest('.card');
-      if (!c || c.contains(e.relatedTarget)) return;
-      var f = c.querySelector('.frame');
-      if (f) { f.style.setProperty('--rx', '0deg'); f.style.setProperty('--ry', '0deg'); }
-    });
-  }
-
-  gallery.addEventListener('click', function (e) {
-    var c = e.target.closest('.card');
-    if (c) { lastFocus = c; openModal(Number(c.dataset.i), c); }
-  });
-
-  /* ----- Modal ----- */
-  function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-  function showPhoto(i, dir) {
-    var list = photosOf(current), p = list[i];
-    if (!p) return;
-    openIndex = i;
-    mFrame.style.setProperty('--sx', ((dir || 0) * 70) + 'px');
-    mFrame.innerHTML = '<img src="' + esc(p.src) + '" alt="' + esc(p.title || (NAMES[current] + ' foto ' + p.n)) + '">';
-    mFrame.querySelector('img').addEventListener('error', function () { this.outerHTML = MISSING; });
-    $('mMonth').textContent = NAMES[current];
-    $('mDate').textContent = p.date || '2026';
-    $('mTitle').textContent = p.title || (NAMES[current] + ' · foto ' + p.n);
-    $('mTitle').hidden = !p.title;
-    $('mStory').textContent = p.story || '';
-    $('mStory').hidden = !p.story;
-    $('mCount').textContent = (i + 1) + ' / ' + list.length;
-    $('mPrev').disabled = i === 0;
-    $('mNext').disabled = i === list.length - 1;
-    if (!reduce) restart(mText, 'swap');
-  }
-  function openModal(i, card) {
-    showPhoto(i, 0);
-    modal.classList.remove('closing');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    if (card && !reduce) {        // zoom keluar dari posisi kartu yang diklik
-      var cr = card.getBoundingClientRect();
-      var ox = cr.left + cr.width / 2 - (modal.clientWidth - mBox.offsetWidth) / 2;
-      var oy = cr.top + cr.height / 2 - (modal.clientHeight - mBox.offsetHeight) / 2;
-      mBox.style.transformOrigin = ox.toFixed(0) + 'px ' + oy.toFixed(0) + 'px';
-    } else {
-      mBox.style.transformOrigin = '';
-    }
-    $('mClose').focus();
-  }
-  function closeModal() {
-    if (modal.hidden || modal.classList.contains('closing')) return;
-    function done() {
-      modal.hidden = true;
-      modal.classList.remove('closing');
-      openIndex = -1;
-      document.body.style.overflow = '';
-      if (lastFocus) lastFocus.focus();
-    }
-    if (reduce) { done(); return; }
-    modal.classList.add('closing');
-    setTimeout(done, 270);
-  }
-  function step(d) {
-    var n = openIndex + d;
-    if (n < 0 || n >= photosOf(current).length) return;
-    showPhoto(n, d);
-  }
-  $('mClose').addEventListener('click', closeModal);
-  $('mPrev').addEventListener('click', function () { step(-1); });
-  $('mNext').addEventListener('click', function () { step(1); });
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-
-  var sx = null;   // geser kiri/kanan di HP
-  var photoBox = modal.querySelector('.m-photo');
-  photoBox.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-  photoBox.addEventListener('pointerup', function (e) {
-    if (sx === null) return;
-    var dx = e.clientX - sx; sx = null;
-    if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
-  });
-  photoBox.addEventListener('pointercancel', function () { sx = null; });
-
-  document.addEventListener('keydown', function (e) {
-    if (modal.hidden) return;
-    if (e.key === 'Escape') closeModal();
-    else if (e.key === 'ArrowLeft') step(-1);
-    else if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'Tab') {            // jaga fokus tetap di dalam modal
-      var f = modal.querySelectorAll('button:not([disabled])');
-      if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-
-  /* ----- Musik ----- */
-  var audio = $('audio'), musicBtn = $('musicBtn'), musicLabel = $('musicLabel');
-  function setMusic(on, text) {
+  /* ===== Musik (satu <audio>) ===== */
+  var audio = $('audio'), musicBtn = $('musicBtn'), musicLabel = $('musicLabel'), musicFail = false;
+  function syncMusic() {
+    var on = !audio.paused;
     musicBtn.setAttribute('aria-pressed', String(on));
-    musicLabel.textContent = text;
+    musicLabel.textContent = musicFail ? 'Lagu belum ditambahkan' : (on ? 'Lagu kita diputar' : 'Putar lagu kita');
+    var w = stage.querySelector('.wave'), v = stage.querySelector('.vinyl'), pb = stage.querySelector('[data-act="play"]');
+    if (w) w.classList.toggle('on', on);
+    if (v) v.classList.toggle('spin', on);
+    if (pb) pb.textContent = on ? '❚❚ Pause' : '▶ Play';
   }
-  musicBtn.addEventListener('click', function () {
-    if (!audio.paused) { audio.pause(); setMusic(false, 'Putar lagu kita'); return; }
-    audio.play().then(function () { setMusic(true, 'Lagu kita diputar'); })
-      .catch(function () { setMusic(false, 'Lagu belum ditambahkan'); });
+  function toggleMusic() {
+    if (!audio.paused) { audio.pause(); return; }
+    musicFail = false;
+    audio.play().catch(function () { musicFail = true; syncMusic(); });
+  }
+  audio.addEventListener('play', syncMusic);
+  audio.addEventListener('pause', syncMusic);
+  audio.addEventListener('error', function () { musicFail = true; syncMusic(); });
+  musicBtn.addEventListener('click', toggleMusic);
+
+  /* ===== Struktur halaman (urutan sesuai alur) ===== */
+  var S = [
+    { k: 'open', label: 'Pembuka' },
+    { k: 'song', label: 'Our Special Song' },
+    { k: 'month', i: 0, mi: 0, nx: 'Lanjut ke Februari →' },
+    { k: 'month', i: 1, mi: 1, nx: 'Lanjut ke Anniversary 4 Maret →' },
+    { k: 'anniv', mi: 2, label: 'Anniversary', nx: 'Lanjut ke kenangan Maret →' },
+    { k: 'month', i: 2, mi: 2, nx: 'Lanjut ke April →' },
+    { k: 'month', i: 3, mi: 3, nx: 'Lanjut ke Mei →' },
+    { k: 'month', i: 4, mi: 4, nx: 'Lanjut ke Juni →' },
+    { k: 'month', i: 5, mi: 5, nx: 'Lanjut ke ulang tahun Sanah →' },
+    { k: 'bday', mi: 6, label: 'Juli · Ulang Tahun', nx: 'Lanjut ke cerita Agustus →' },
+    { k: 'month', i: 7, mi: 7, nx: 'Lanjut ke 21 Agustus →' },
+    { k: 'ldr', mi: 7, label: 'LDR 21 Agustus', nx: 'Lanjutkan cerita kita →' },
+    { k: 'pap', i: 8, mi: 8, nx: 'Lanjut ke Oktober →' },
+    { k: 'pap', i: 9, mi: 9, nx: 'Lanjut ke November →' },
+    { k: 'pap', i: 10, mi: 10, nx: 'Lanjut ke Desember →' },
+    { k: 'pap', i: 11, mi: 11, nx: 'Lanjut ke penutup →' },
+    { k: 'end', label: 'Penutup' }
+  ];
+  var cur = 0, sub = 0, solved = false;
+  S.forEach(function (s) { if (s.i != null) s.label = NAMES[s.i]; });
+  var OWN = { sanah: 'SANAH ♡', fawwaz: 'FAWWAZ ♡' };
+
+  function keysOf(s) {
+    if (s.k === 'month') return [slugOf(s.i)];
+    if (s.k === 'anniv') return ['jadian'];
+    if (s.k === 'bday') return ['juli'];
+    if (s.k === 'pap') return [slugOf(s.i) + '/sanah', slugOf(s.i) + '/fawwaz'];
+    return [];
+  }
+  function stepsOf(s) {
+    var ph = function (key) {
+      var l = photos(key);
+      return l.length ? l.map(function (p, j) { return { t: 'photo', key: key, p: p, j: j, n: l.length }; }) : [{ t: 'empty', key: key }];
+    };
+    if (s.k === 'month') { var key = slugOf(s.i), l = photos(key); return [{ t: 'cover' }].concat(l.length ? ph(key) : []); }
+    if (s.k === 'anniv') return solved ? [{ t: 'cal' }].concat(ph('jadian')) : [{ t: 'cal' }];
+    if (s.k === 'bday') return [{ t: 'bcover' }].concat(ph('juli'), [{ t: 'bmsg' }]);
+    if (s.k === 'pap') return s.owner ? [{ t: 'choose' }].concat(ph(slugOf(s.i) + '/' + s.owner), [{ t: 'aend' }]) : [{ t: 'choose' }];
+    return [{ t: s.k }];
+  }
+
+  /* ===== Tampilan ===== */
+  function calHTML(m, pick, mark, cls) {
+    var first = new Date(2026, m, 1).getDay(), days = new Date(2026, m + 1, 0).getDate();
+    var h = '<div class="cal ' + (cls || '') + '"><div class="cal-top">' + NAMES[m] + ' 2026</div><div class="cal-grid">';
+    ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].forEach(function (d) { h += '<span class="dw">' + d + '</span>'; });
+    for (var b = 0; b < first; b++) h += '<span></span>';
+    for (var d = 1; d <= days; d++) {
+      h += pick ? '<button type="button" data-act="day" data-d="' + d + '" aria-label="Tanggal ' + d + '">' + d + '</button>'
+                : '<span class="' + (d === mark ? 'mark' : '') + '">' + d + '</span>';
+    }
+    return h + '</div></div>';
+  }
+  function nextBtn(s, cls) { return '<button type="button" class="btn ' + (cls || '') + '" data-act="next">' + esc(s.nx) + '</button>'; }
+  function backBtn(label) { return '<button type="button" class="btn alt sm" data-act="back">' + label + '</button>'; }
+  function isLast(s, st, idx) { return idx === st.length - 1; }
+
+  function photoHTML(s, st, idx, st1) {
+    var p = st1.p, isPap = s.k === 'pap', isB = s.k === 'bday', own = isPap ? s.owner : '';
+    var where = isPap ? OWN[own] + ' · ' + NAMES[s.i] : isB ? 'Ulang tahun Sanah' : s.k === 'anniv' ? 'Anniversary' : NAMES[s.i];
+    var when = [p.date || '2026', p.time, p.place].filter(Boolean).join(' · ');
+    var label = p.title || (where + ' · foto ' + p.n);
+    var last = st1.j === st1.n - 1, dots = '';
+    if (st1.n <= 14) { for (var d = 0; d < st1.n; d++) dots += '<i class="' + (d === st1.j ? 'on' : '') + '"></i>'; }
+    var acts = '';
+    if (s.k === 'month') acts += backBtn('↺ Halaman bulan');
+    if (isPap) acts += backBtn('← Pilihan album');
+    if (s.k === 'month' && last) acts += nextBtn(s, '');
+    if (s.k === 'anniv' && last) acts += nextBtn(s, '');
+    return '<div class="pview"><p class="m-meta">' + esc(where) + ' · ' + esc(when) + '</p>' +
+      '<figure class="polaroid" style="--r:' + (st1.j % 2 ? 1.6 : -1.6) + 'deg;margin:0"><div class="frame static"><img src="' + esc(p.src) + '" alt="' + esc(label) + '"></div></figure>' +
+      '<div class="pcap">' + (p.title ? '<h3>' + esc(p.title) + '</h3>' : '') + '<p class="m-story" data-story="' + esc(p.story) + '"></p></div>' +
+      '<div class="dots" aria-hidden="true">' + dots + '</div><p class="count">' + (st1.j + 1) + ' / ' + st1.n + '</p>' +
+      (acts ? '<div class="actions">' + acts + '</div>' : '') + '</div>';
+  }
+
+  function balloons() {
+    var cols = ['#f5a6c1', '#8abbd9', '#ffc978', '#fde3ec', '#ffe69a', '#e78eaa'], h = '<div class="balloons">';
+    cols.forEach(function (c, i) {
+      h += '<svg class="balloon" viewBox="0 0 44 70" style="left:' + (6 + i * 16) + '%;--d:' + (-i * 1.6) + 's;--x:' + (i % 2 ? 30 : -30) + 'px" data-act="pop" aria-hidden="true"><ellipse cx="22" cy="24" rx="18" ry="22" fill="' + c + '"/><path d="M22 46l-4 6h8z" fill="' + c + '"/><path d="M22 52q-6 8 0 16" fill="none" stroke="#b9b3ae" stroke-width="1.5"/><ellipse cx="15" cy="15" rx="4" ry="6" fill="#fff" opacity=".5"/></svg>';
+    });
+    return h + '</div>';
+  }
+  var CAKE = '<svg class="cake" id="cake" viewBox="0 0 120 120" data-act="blow" role="button" aria-label="Tiup lilin"><ellipse cx="60" cy="108" rx="52" ry="8" fill="#d7ebff"/><rect x="14" y="70" width="92" height="36" rx="8" fill="#fde3ec" stroke="#f5a6c1" stroke-width="2"/><path d="M14 80q8 8 15 0t15 0 15 0 15 0 15 0 17 0" fill="none" stroke="#fff" stroke-width="5"/><rect x="28" y="46" width="64" height="26" rx="7" fill="#ffe69a" stroke="#e3c06a" stroke-width="2"/><path d="M28 56q8 7 16 0t16 0 16 0 16 0" fill="none" stroke="#fff" stroke-width="4"/><g stroke="#8abbd9" stroke-width="5" stroke-linecap="round"><path d="M44 46V30"/><path d="M60 46V28"/><path d="M76 46V30"/></g><g fill="#ffc978"><path class="flame" d="M44 26q-5-6 0-12 5 6 0 12z"/><path class="flame" d="M60 24q-5-6 0-12 5 6 0 12z"/><path class="flame" d="M76 26q-5-6 0-12 5 6 0 12z"/></g><g fill="#7a4a35"><circle cx="46" cy="90" r="2"/><circle cx="74" cy="90" r="2"/></g><path d="M54 95q6 5 12 0" fill="none" stroke="#7a4a35" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  function viewOf(s, st, idx) {
+    var t = st[idx], T = t.t;
+    if (T === 'open') return '<div class="opening"><p class="kicker">couple memory archive</p><h1 class="title">2026 NYA<br>KITAA <span class="heart">♡</span></h1><p class="lead">Dua belas bulan, banyak cerita, dan satu perjalanan yang ingin kita simpan selamanya.</p><button class="btn" id="openBtn" type="button" data-act="next">Buka cerita kita ♡</button></div>';
+    if (T === 'song') return '<p class="kicker">sebelum melihat kenangan</p><h2 class="title sm">Our Special Song ♡</h2><div class="vinyl" data-act="play" role="button" tabindex="0" aria-label="Putar atau jeda lagu">♪</div><div class="wave" aria-hidden="true">' + new Array(13).join('<i></i>').replace(/<i><\/i>/g, function () { return '<i style="animation-delay:' + (-Math.random()).toFixed(2) + 's"></i>'; }) + '</div><p class="hint">Musik tidak diputar otomatis — ketuk piringan atau tombol di bawah ♡</p><div class="actions"><button type="button" class="btn alt" data-act="play">▶ Play</button><button type="button" class="btn" data-act="next">Lanjut melihat kenangan ♡</button></div>';
+    if (T === 'cover') {
+      var n = photos(slugOf(s.i)).length;
+      return '<div class="pile" aria-hidden="true"><b></b><b></b><b></b></div><p class="kicker">kenangan bulan ke-' + (s.i + 1) + ' dari 12</p><h2 class="month-title">' + NAMES[s.i] + '</h2><p class="month-sub">' + esc((typeof MONTH_SUBTITLES !== 'undefined' && MONTH_SUBTITLES[slugOf(s.i)]) || '') + '</p>' +
+        (n ? '<p class="month-count">' + n + ' foto kenangan</p><button type="button" class="btn" data-act="next">Mulai lihat foto ♡</button>'
+           : '<div class="empty"><b>Belum ada foto di bulan ' + NAMES[s.i] + ' ✿</b><p>Bagian ini masih menunggu cerita barunya.</p></div>' + nextBtn(s, 'alt'));
+    }
+    if (T === 'empty') return '<div class="empty"><b>Foto belum ditemukan ✿</b><p>Upload foto ke <code>assets/photos/' + esc(t.key) + '/</code> (1.jpg, 2.jpg, ...).</p></div><div class="actions">' + (s.k === 'pap' ? backBtn('← Pilihan album') : '') + (s.k === 'anniv' || s.k === 'bday' ? '' : '') + '</div>';
+    if (T === 'photo') return photoHTML(s, st, idx, t);
+    if (T === 'cal') {
+      var msg = solved ? '<b class="yay">BENARRR!! ♡</b>YAPPP, 4 MARET 2026. Tanggal spesial yang jadi awal dari cerita kita. ♡' : '';
+      return '<p class="kicker">anniversary special</p><h2 class="q">hayoo tanggal berapa kita jadian nihh?</h2>' + calHTML(2, true) + '<p class="calmsg" id="calMsg" aria-live="polite">' + msg + '</p><div class="actions" id="calAct">' + (solved ? '<button type="button" class="btn" data-act="next">Lihat kenangan hari itu →</button>' : '') + '</div>';
+    }
+    if (T === 'bcover') return balloons() + '<p class="kicker">special day</p><h2 class="title sm bday-title">SANAH\'S BIRTHDAY<br>— 18 JULY 2026 ♡</h2><div class="gcard" id="gcard" data-act="card" role="button" tabindex="0" aria-label="Buka kartu ucapan"><div class="inside">Happy Birthday, Sanah!</div><div class="front">Untuk Sanah ♡</div></div>' + CAKE + '<p class="hint">Ketuk lilinnya, make a wish ♡ — balon juga bisa dipecahkan</p><button type="button" class="btn" data-act="next">Lihat album ulang tahun →</button>';
+    if (T === 'bmsg') return '<h2 class="title sm">Happy Birthday,<br>My Favorite Person! ♡</h2><div class="letter" id="bmsg">' + (typeof BIRTHDAY_MESSAGE !== 'undefined' && BIRTHDAY_MESSAGE ? '' : '<span class="hint">Pesan ulang tahun belum ditulis. Isi <code>BIRTHDAY_MESSAGE</code> di <code>js/data.js</code> ♡</span>') + '</div><div class="actions">' + backBtn('↺ Kembali ke awal') + nextBtn(s, '') + '</div>';
+    if (T === 'ldr') {
+      return '<p class="kicker">21 agustus 2026</p><h2 class="title sm">Palangkaraya - jogja dekett kokk ♡</h2><p class="ldr-sub">Hari ketika masing masing kotanya memiliki cerita ♡</p><div class="ldr-scene">' + calHTML(7, false, 21, 'sm') +
+        '<svg class="route" viewBox="0 0 600 190" role="img" aria-label="Palangkaraya dan Jogja terhubung oleh satu garis"><g fill="#d7ebff" stroke="#8abbd9" stroke-width="2"><rect x="30" y="120" width="26" height="50"/><rect x="60" y="100" width="30" height="70"/><rect x="94" y="130" width="24" height="40"/></g><g fill="#fde3ec" stroke="#f5a6c1" stroke-width="2"><path d="M500 170v-50l24-24 24 24v50z"/><rect x="556" y="130" width="24" height="40"/></g><path d="M20 170h580" stroke="#b6d6e7" stroke-width="2"/><use href="#face" x="40" y="48" width="56" height="56"/><use href="#face" x="504" y="30" width="56" height="56"/><text x="30" y="186">Palangkaraya</text><text x="510" y="186">Jogja</text><path id="rt" class="path" d="M100 70Q300 -40 500 55"/>' + (reduce ? '<text x="300" y="28" text-anchor="middle" style="font-size:26px;fill:#f5a6c1">♡</text>' : '<g><text style="font-size:26px;fill:#f5a6c1" text-anchor="middle" dy="8">♡<animateMotion dur="4.5s" repeatCount="indefinite" rotate="0"><mpath href="#rt"/></animateMotion></text></g>') + '</svg></div>' +
+        '<p class="ldr-text" id="ldrText" data-text="1"></p><button type="button" class="btn" data-act="next">' + esc(s.nx) + '</button>';
+    }
+    if (T === 'choose') {
+      var h = '<p class="kicker">daily pap archive</p><h2 class="month-title">' + NAMES[s.i] + '</h2><p class="month-sub">Foto keseharian yang kita kirim satu sama lain. Pilih albumnya ♡</p><div class="albums">';
+      ['sanah', 'fawwaz'].forEach(function (o) {
+        var l = photos(slugOf(s.i) + '/' + o), cv = l.length ? '<img src="' + esc(l[0].src) + '" alt="" loading="lazy">' : '♡';
+        h += '<button type="button" class="album" data-act="album" data-o="' + o + '"><span class="notif">' + (l.length ? '💌 ' + l.length + ' pap' : 'kosong') + '</span><span class="stack"><i></i><i></i><span class="cv">' + cv + '</span></span><b>' + OWN[o] + '</b><small>' + (l.length ? l.length + ' daily pap' : 'belum ada foto') + '</small></button>';
+      });
+      return h + '</div><div class="chat" aria-hidden="true"><span class="bubble" style="animation-delay:.6s">ada daily pap baru nih ♡</span><span class="bubble r" style="animation-delay:1.4s">liat dongg~</span></div>' + nextBtn(s, 'alt sm');
+    }
+    if (T === 'aend') return '<p class="kicker">' + NAMES[s.i] + '</p><h2 class="title sm">Itu dia daily pap ' + OWN[s.owner] + '</h2><p class="lead">Mau lihat album yang satunya?</p><div class="actions">' + backBtn('← Kembali ke pilihan album') + nextBtn(s, '') + '</div>';
+    if (T === 'end') return '<svg class="c-orn float" aria-hidden="true" style="width:70px;height:70px"><use href="#sun"/></svg><p class="closing-text" style="--d:.2s">Terima kasih sudah menjadi bagian dari setiap cerita di tahun ini.</p><p class="closing-text soft" style="--d:1.2s">Kalau suatu hari kita lupa bagaimana rasanya hari-hari itu, semoga foto-foto ini bisa mengingatkan kita kembali.</p><div class="memos" id="memos" aria-hidden="true"></div><p class="closing-end">And I hope, there will be more chapters of us. <span class="heart">♡</span></p><div class="actions"><button type="button" class="btn alt" data-act="archive">Kembali ke arsip ↑</button><button type="button" class="btn alt" data-act="restart">Ulangi dari awal ↺</button></div>';
+    return '';
+  }
+
+  /* ===== Gambar & transisi ===== */
+  function mount(html, dir) {
+    finishType();
+    var old = stage.querySelector('.slide:not(.out-n):not(.out-p)');
+    if (old) { old.classList.add(dir < 0 ? 'out-p' : 'out-n'); setTimeout(function () { old.remove(); }, 420); }
+    var el = document.createElement('section');
+    el.className = 'slide ' + (dir > 0 ? 'in-n' : dir < 0 ? 'in-p' : 'in-f');
+    el.innerHTML = '<div class="in">' + html + '</div>';
+    stage.appendChild(el);
+    el.querySelectorAll('img').forEach(function (im) { im.addEventListener('error', function () { im.outerHTML = MISSING; }); });
+    return el;
+  }
+  function chips() {
+    var s = S[cur], mi = s.mi;
+    monthsNav.hidden = !(cur > 1 && s.k !== 'end');
+    monthsNav.querySelectorAll('button').forEach(function (b) {
+      if (Number(b.dataset.i) === mi) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  function ui(st) {
+    var s = S[cur];
+    $('dockLabel').textContent = s.label + (st.length > 1 ? ' · ' + (sub + 1) + '/' + st.length : '');
+    $('prevBtn').disabled = cur === 0 && sub === 0;
+    var lastStep = sub >= st.length - 1;
+    $('nextBtn').disabled = (cur === S.length - 1 && lastStep) || (s.k === 'anniv' && !solved && sub === 0);
+    chips();
+  }
+  function draw(dir) {
+    var s = S[cur], miss = keysOf(s).filter(function (k) { return !cache[k]; });
+    if (miss.length) {
+      mount('<div class="empty"><b>Memuat foto… ✿</b><p>Sebentar ya.</p></div>', dir);
+      var me = s, ms = sub;
+      Promise.all(miss.map(scan)).then(function () { if (me === S[cur]) draw(0); });
+      return;
+    }
+    var st = stepsOf(s);
+    if (sub > st.length - 1) sub = st.length - 1;
+    var el = mount(viewOf(s, st, sub), dir);
+    ui(st);
+    after(s, st[sub], el);
+    var nk = S[cur + 1] ? keysOf(S[cur + 1]) : [];
+    nk.forEach(function (k) { scan(k); });
+  }
+  function after(s, t, el) {
+    var T = t.t;
+    if (T === 'open') splitTitle();
+    if (T === 'song') syncMusic();
+    if (T === 'photo') typeInto(el.querySelector('.m-story'), el.querySelector('.m-story').dataset.story, 24);
+    if (T === 'ldr') typeInto($('ldrText'), 'Mulai hari ini, mungkin kita nggak bisa bertemu sesering dulu, terus juga bakal kangen dengan suasana makan yang biasanya itu sudah menjadi ritual wajib ketika kita jalan, kecuali bulan puasa ya wkwkwk, but its okey sayangg setiap jalan yang kita pilih pasti selalu ada cahaya didepan nya ♡', 30);
+    if (T === 'bmsg' && typeof BIRTHDAY_MESSAGE !== 'undefined' && BIRTHDAY_MESSAGE) typeInto($('bmsg'), BIRTHDAY_MESSAGE, 24);
+    if (T === 'bcover') {
+      confetti(40);
+      setTimeout(function () { var g = $('gcard'); if (g && S[cur] === s) g.classList.add('open'); }, 1100);
+    }
+    if (T === 'end') {
+      var all = [];
+      Object.keys(cache).forEach(function (k) { all = all.concat(cache[k]); });
+      all.sort(function () { return Math.random() - .5; });
+      $('memos').innerHTML = all.slice(0, 7).map(function (p, i) { return '<img class="memo" src="' + esc(p.src) + '" alt="" style="--r:' + ((i % 2 ? 1 : -1) * (3 + i)) + 'deg;--d:' + (1.4 + i * .35) + 's">'; }).join('');
+      confetti(14);
+    }
+  }
+  function move(d) {
+    var s = S[cur], st = stepsOf(s), ns = sub + d;
+    if (d > 0 && s.k === 'anniv' && !solved && sub === 0) return;
+    if (ns >= 0 && ns < st.length) { sub = ns; draw(d); return; }
+    var nc = cur + d;
+    if (nc < 0 || nc >= S.length) return;
+    cur = nc; sub = d > 0 ? 0 : 1e6;
+    draw(d);
+  }
+  function jump(c, sb) { var d = c >= cur ? 1 : -1; cur = c; sub = sb || 0; draw(d); }
+
+  /* ===== Interaksi ===== */
+  var WRONG = ['Eitss, bukan tanggal itu hehe, coba lagi!', 'Hmm, kayaknya bukan deh… coba lagi ya ♡', 'Ayoo diingat-ingat lagi hehe~', 'Belum bener nih, semangat tebak lagi!'], wi = 0;
+  stage.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) { if (e.target.closest('.ldr-text')) finishType(); return; }
+    var a = b.dataset.act, s = S[cur];
+    if (a === 'next') { if (!reduce) celebrate(b, 12); move(1); }
+    else if (a === 'back') {
+      if (s.k === 'pap') { s.owner = null; sub = 0; draw(-1); }
+      else { sub = 0; draw(-1); }
+    }
+    else if (a === 'play') toggleMusic();
+    else if (a === 'archive') jump(2, 0);
+    else if (a === 'restart') jump(0, 0);
+    else if (a === 'pop') { b.classList.add('pop'); celebrate(b, 10); setTimeout(function () { b.remove(); }, 260); }
+    else if (a === 'card') { $('gcard').classList.toggle('open'); celebrate(b, 14); }
+    else if (a === 'blow') { b.classList.add('blown'); celebrate(b, 18); confetti(60); $('cake').setAttribute('aria-label', 'Lilin sudah ditiup'); }
+    else if (a === 'day') {
+      var msg = $('calMsg');
+      if (b.dataset.d === '4') {
+        solved = true; b.classList.add('hit');
+        msg.classList.remove('bad');
+        msg.innerHTML = '<b class="yay">BENARRR!! ♡</b>YAPPP, 4 MARET 2026. Tanggal spesial yang jadi awal dari cerita kita. ♡';
+        $('calAct').innerHTML = '<button type="button" class="btn" data-act="next">Lihat kenangan hari itu →</button>';
+        celebrate(b, 26); confetti(70); ui(stepsOf(s));
+      } else {
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        msg.classList.remove('bad'); void msg.offsetWidth; msg.classList.add('bad');
+        msg.textContent = WRONG[wi++ % WRONG.length];
+      }
+    }
+    else if (a === 'album') {
+      var o = b.dataset.o, ov = document.createElement('div');
+      ov.className = 'envelope'; ov.innerHTML = '<div class="env"></div>'; stage.appendChild(ov);
+      setTimeout(function () { s.owner = o; sub = 1; ov.remove(); draw(1); }, reduce ? 0 : 900);
+    }
+  });
+  stage.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+  });
+  $('nextBtn').addEventListener('click', function () { move(1); });
+  $('prevBtn').addEventListener('click', function () { move(-1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1);
+  });
+  var sx = null, sy = 0;
+  stage.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; }, { passive: true });
+  stage.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+  });
+  stage.addEventListener('pointercancel', function () { sx = null; });
+
+  monthsNav.innerHTML = NAMES.map(function (n, i) { return '<button type="button" data-i="' + i + '" style="--k:' + i + '">' + n + '</button>'; }).join('');
+  monthsNav.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-i]'); if (!b) return;
+    pop(b);
+    var i = Number(b.dataset.i), idx = -1;
+    S.forEach(function (s, k) { if (idx < 0 && s.mi === i && s.k !== 'anniv' && s.k !== 'ldr') idx = k; });
+    if (idx >= 0) jump(idx, 0);
   });
 
-  /* ==========================================================
+    /* ==========================================================
      INTERAKSI HALUS (hanya perangkat dengan mouse & gerak normal)
      ========================================================== */
   if (canHover && !reduce) {
@@ -436,35 +492,9 @@
     }, { passive: true });
   }
 
-  /* Motion blur saat scroll cepat: galeri sedikit blur + miring, lalu kembali tajam */
-  if (!reduce) {
-    var lastY = window.scrollY, vel = 0, running = false, active = false;
-    var tick = function () {
-      var y = window.scrollY, d = y - lastY;
-      lastY = y;
-      vel += (d - vel) * 0.25;
-      var a = Math.min(Math.max((Math.abs(vel) - 10) / 50, 0), 1);
-      if (a > 0.03) {
-        gallery.style.setProperty('--bl', (a * 2.4).toFixed(2) + 'px');
-        gallery.style.setProperty('--sk', ((vel > 0 ? -1 : 1) * a * 1.3).toFixed(2) + 'deg');
-        if (!active) { gallery.classList.add('moving'); active = true; }
-      } else if (active) {
-        gallery.classList.remove('moving'); active = false;
-      }
-      if (Math.abs(vel) > 0.3 || Math.abs(d) > 0) requestAnimationFrame(tick); else running = false;
-    };
-    window.addEventListener('scroll', function () {
-      if (!running) { running = true; requestAnimationFrame(tick); }
-    }, { passive: true });
-  }
+
 
   /* ----- Mulai ----- */
-  buildMonths();
-  renderMonth();
-
-  /* Cek bulan lain di latar belakang (satu per satu) supaya angka jumlah foto muncul */
-  (function warm(i) {
-    if (i >= NAMES.length) return;
-    scanMonth(i).then(function () { syncMonths(); warm(i + 1); });
-  })(0);
+  draw(1);
+  setTimeout(function warm() { scan('januari'); }, 800);
 })();

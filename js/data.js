@@ -1,39 +1,37 @@
 /* ==========================================================
-   FOTO OTOMATIS — file ini OPSIONAL
+   DATA KENANGAN — file ini OPSIONAL
    ----------------------------------------------------------
-   Cukup upload foto ke folder bulannya, dinamai berurutan:
-
-     assets/photos/januari/1.jpg
-     assets/photos/januari/2.jpg
-     assets/photos/januari/3.jpg  ...  dst (februari … desember)
-
-   Situs otomatis menampilkan semuanya, tidak perlu edit file ini.
+   FOTO OTOMATIS: upload foto, namai berurutan 1.jpg, 2.jpg, 3.jpg ... (tanpa lompat).
    Ekstensi boleh jpg / jpeg / png / webp.
-   Nomor harus berurutan tanpa lompat (1, 2, 3, ...).
 
-   Kalau mau menambahkan judul / tanggal / cerita pada foto tertentu,
-   isi di bawah dengan nomor fotonya (semua field boleh dikosongkan):
+     assets/photos/januari/1.jpg ... assets/photos/agustus/N.jpg   arsip bulanan (Jan–Jun, Agu)
+     assets/photos/jadian/1.jpg ...                                 anniversary 4 Maret
+     assets/photos/juli/1.jpg ...                                   ulang tahun Sanah 18 Juli
+     assets/photos/september/sanah/1.jpg   dan  .../fawwaz/1.jpg    daily pap (Sep–Des, per pemilik)
 
-     januari: {
-       1: { title: 'Hari yang menyenangkan', date: '12 Januari 2026', story: 'Cerita kecil...' },
-       3: { story: 'Hanya cerita, tanpa judul.' }
-     },
+   Judul / tanggal / waktu / lokasi / cerita (semua boleh dikosongkan), isi sesuai nomor foto:
+
+     januari: { 1: { title: 'Judul', date: '12 Januari 2026', story: 'Cerita kecil...' } },
+     'september/sanah': { 1: { date: '3 September 2026', time: '19.30', place: 'Palangkaraya', story: '...' } },
+
+   Kuncinya: nama bulan huruf kecil, atau 'bulan/sanah' & 'bulan/fawwaz' untuk daily pap.
    ========================================================== */
 
 const MEMORY_DATA = {
-  januari: {title: Membuka Tahun iniii},
-  februari: {},
-  maret: {},
-  april: {},
-  mei: {},
-  juni: {},
-  juli: {},
-  agustus: {},
-  september: {},
-  oktober: {},
-  november: {},
-  desember: {}
+  januari: {}, februari: {}, maret: {}, april: {}, mei: {}, juni: {}, agustus: {},
+  jadian: {},   /* foto 4 Maret 2026 */
+  juli: {},     /* foto ulang tahun Sanah 18 Juli 2026 */
+  'september/sanah': {}, 'september/fawwaz': {},
+  'oktober/sanah': {},   'oktober/fawwaz': {},
+  'november/sanah': {},  'november/fawwaz': {},
+  'desember/sanah': {},  'desember/fawwaz': {}
 };
+
+/* Tanggal bawaan untuk foto halaman spesial (boleh diubah) */
+const DEFAULT_DATES = { jadian: '4 Maret 2026', juli: '18 Juli 2026' };
+
+/* Pesan ulang tahun (halaman Juli). Kosongkan = tampil petunjuk. Isi sendiri ya ♡ */
+const BIRTHDAY_MESSAGE = '';
 
 /* Kalimat kecil di bawah nama bulan (boleh diubah) */
 const MONTH_SUBTITLES = {
