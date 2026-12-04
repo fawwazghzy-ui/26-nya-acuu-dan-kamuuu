@@ -2,98 +2,46 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2026 NYA KITAA ♡</title>
+<meta name="description" content="Album kenangan digital: dua belas bulan, banyak cerita.">
 <meta name="theme-color" content="#CFE6FF">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Patrick+Hand&display=swap">
-<style>
-:root{--bg:#CFE6FF;--sheet:#FFF9EE;--ink:#3b2b33;--brown:#7a4a35;--pink:#F5A6C1;--yellow:#FFE69A;--gold:#FFC978;--blue:#83B9D5;--card:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22344a;--sheet:#3a2f3a;--ink:#fff0f5;--brown:#f3c9b0;--card:#4a3a46}}
-:root[data-theme="dark"]{--bg:#22344a;--sheet:#3a2f3a;--ink:#fff0f5;--brown:#f3c9b0;--card:#4a3a46}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
-body{font-family:'Fredoka','Trebuchet MS',sans-serif;color:var(--ink);background:var(--bg)}
-.sheet{position:fixed;inset:12px;border-radius:28px;background:var(--sheet);border:3px solid #fff;box-shadow:0 10px 30px rgba(131,185,213,.5);overflow:hidden}
-/* ornamen */
-.orn{position:fixed;pointer-events:none;z-index:3;width:clamp(54px,11vw,104px);height:clamp(54px,11vw,104px)}
-.tl{top:4px;left:4px}.tr{top:4px;right:4px}.bl{bottom:4px;left:4px}.br{bottom:4px;right:4px}
-.ml,.mr{top:50%;width:60px;height:60px;margin-top:-30px}.ml{left:6px}.mr{right:6px}
-.swirls{display:flex;flex-direction:column;gap:6px;width:34px;height:auto;top:28%}.swirls svg{width:34px;height:34px}.sl{left:14px}.sr{right:14px}
-@media (max-width:900px){.ml,.mr,.swirls{display:none}}
-.float{animation:float 5s ease-in-out infinite}.f2{animation-delay:-1.2s}.f3{animation-delay:-2.4s}.f4{animation-delay:-3.6s}
-.bounce{animation:bounce 1.6s ease-in-out infinite}.b2{animation-delay:-.8s}
-@keyframes float{50%{transform:translateY(-8px) rotate(5deg)}}
-@keyframes bounce{50%{transform:translateY(-12px)}}
-.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-/* kontrol */
-#top{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-#top>*{pointer-events:auto}
-#dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70vw}
-#dots button{width:12px;height:12px;border-radius:50%;border:0;background:rgba(122,74,53,.2);cursor:pointer;transition:.3s}
-#dots button.on{background:var(--pink);transform:scale(1.5)}#dots button.done{background:var(--blue)}
-.music{font:500 13px 'Fredoka',sans-serif;border:0;border-radius:99px;padding:8px 16px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--pink);cursor:pointer;display:flex;gap:8px;align-items:center}
-.music:active{transform:translateY(3px);box-shadow:none}
-.eq{display:flex;gap:2px;align-items:flex-end;height:12px}.eq i{width:3px;height:4px;background:var(--pink);border-radius:2px}
-.music.on .eq i{animation:eq .7s ease-in-out infinite}.music.on .eq i:nth-child(2){animation-delay:.2s}.music.on .eq i:nth-child(3){animation-delay:.4s}
-@keyframes eq{50%{height:12px}}
-#nav{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:14px}
-#nav button{width:52px;height:52px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:22px;box-shadow:0 5px 0 var(--pink);cursor:pointer}
-#nav button:active{transform:translateY(4px);box-shadow:none}#nav button[disabled]{opacity:.3;pointer-events:none}
-#cnt{min-width:60px;text-align:center;font-size:14px;color:var(--brown)}
-/* slide */
-#stage{position:absolute;inset:0}
-.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:100px 28px 96px;text-align:center}
-.slide.n{animation:inN .7s cubic-bezier(.2,.9,.3,1.1) both}.slide.p{animation:inP .7s cubic-bezier(.2,.9,.3,1.1) both}
-.slide.xn{animation:outN .45s ease both}.slide.xp{animation:outP .45s ease both}
-@keyframes inN{from{opacity:0;transform:translateX(60px) scale(.94)}}@keyframes inP{from{opacity:0;transform:translateX(-60px) scale(.94)}}
-@keyframes outN{to{opacity:0;transform:translateX(-60px) scale(.94)}}@keyframes outP{to{opacity:0;transform:translateX(60px) scale(.94)}}
-.kicker{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--brown)}
-.title{font-size:clamp(46px,12vw,92px);line-height:1;font-weight:600;text-shadow:3px 3px 0 var(--pink)}
-.heart{color:var(--pink)}
-h2{font-size:clamp(26px,6vw,40px);font-weight:600}
-p{font-size:clamp(16px,3.6vw,20px);line-height:1.6;max-width:34ch;color:var(--brown)}
-.btn{font:600 18px 'Fredoka',sans-serif;border:0;border-radius:99px;padding:14px 28px;background:var(--pink);color:#fff;box-shadow:0 6px 0 #d97a9d;cursor:pointer;text-decoration:none}
-.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #d97a9d}
-.btn.alt{background:var(--yellow);color:#6a4a2a;box-shadow:0 6px 0 #e3c06a}
-.pop{width:92px;height:92px;cursor:pointer;animation:bounce 2.2s ease-in-out infinite}
-.disc{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--pink) 0 18%,#3b2b33 19% 21%,#4a3a45 22%);border:6px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center;font-size:34px;color:#fff}
-.disc.spin{animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.hint{font-size:13px;opacity:.75}
-/* kenangan */
-.mem{display:flex;flex-direction:column;align-items:center;gap:16px}
-.month-title{font-size:clamp(24px,5vw,34px);font-weight:600;animation:pp .6s .2s both}.month-count{font-size:13px;color:var(--blue);font-weight:500}
-@keyframes pp{from{transform:scale(0) rotate(-12deg)}}
-.pol{background:#fff;padding:12px 12px 40px;border-radius:8px;box-shadow:0 12px 30px rgba(59,43,51,.22);width:min(60vw,290px);transform:rotate(var(--r,-3deg));cursor:pointer;position:relative;animation:drop .8s .1s cubic-bezier(.3,1.5,.5,1) both;transition:transform .3s}
-@keyframes drop{from{transform:translateY(-80px) rotate(14deg);opacity:0}}
-.pol.wig{animation:wig .5s}@keyframes wig{25%{transform:rotate(7deg) scale(1.04)}60%{transform:rotate(-8deg) scale(1.04)}}
-.pol:hover{transform:rotate(0) scale(1.03)}
-.pol::after{content:"";position:absolute;top:-12px;left:50%;width:70px;height:22px;margin-left:-35px;background:rgba(245,166,193,.75);transform:rotate(-4deg);border-radius:3px}
-.ph{aspect-ratio:1;border-radius:4px;overflow:hidden;background:linear-gradient(135deg,#CFE6FF,#FFE9F1);display:grid;place-items:center;color:#7a4a35}
-.ph img{width:100%;height:100%;object-fit:cover}.ph span{font-size:13px;padding:10px}.ph svg{width:56px;height:56px;display:block;margin:0 auto 6px}
-.cap{position:absolute;bottom:9px;left:0;right:0;font-family:'Patrick Hand','Fredoka',cursive;font-size:20px;color:#3b2b33}
-.txt{display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise .7s .35s both}@keyframes rise{from{opacity:0;transform:translateY(24px)}}
-.m-meta{font-size:14px;color:var(--blue);font-weight:500}
-.m-story{background:var(--card);padding:14px 18px;border-radius:20px;box-shadow:0 4px 0 rgba(131,185,213,.5)}
-@media (min-width:900px){.mem{flex-direction:row;gap:60px;text-align:left}.mem .txt{align-items:flex-start;max-width:400px}.pol{width:320px}.m-story{max-width:none}}
-@media (max-height:700px){.pol{width:min(46vw,210px)}.slide{gap:10px}}
-.h{position:fixed;z-index:20;pointer-events:none;font-size:var(--s,22px);color:var(--c,#F5A6C1);animation:h 1.1s ease-out forwards}
-@keyframes h{to{transform:translate(var(--x),var(--y)) rotate(var(--rot)) scale(.4);opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="sun" viewBox="0 0 100 100"><g fill="#F5A6C1"><ellipse cx="50" cy="17" rx="9" ry="16"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(36 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(72 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(108 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(144 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(180 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(216 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(252 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(288 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(324 50 50)"/></g><circle cx="50" cy="50" r="28" fill="#FFE69A"/><g class="eyes" fill="#7a4a35"><circle cx="41" cy="47" r="2.6"/><circle cx="59" cy="47" r="2.6"/></g><g fill="#F5A6C1"><ellipse cx="35" cy="55" rx="5" ry="3"/><ellipse cx="65" cy="55" rx="5" ry="3"/></g><path d="M46 56q4 4 8 0" fill="none" stroke="#7a4a35" stroke-width="1.8" stroke-linecap="round"/></symbol>
-<symbol id="star" viewBox="0 0 100 100"><polygon points="50,12 61.2,34.6 86.1,38.2 68.1,55.9 72.3,80.7 50,69 27.7,80.7 31.9,55.9 13.9,38.2 38.8,34.6" fill="#F5A6C1" stroke="#F5A6C1" stroke-width="9" stroke-linejoin="round"/><g fill="#fff"><ellipse cx="38" cy="46" rx="4.5" ry="3.4"/><ellipse cx="62" cy="46" rx="4.5" ry="3.4"/></g><g fill="#7a4a35"><circle cx="40" cy="43" r="1.5"/><circle cx="60" cy="43" r="1.5"/></g><path d="M44 58q6 5 12 0" fill="none" stroke="#7a4a35" stroke-width="2" stroke-linecap="round"/></symbol>
-<symbol id="swirl" viewBox="26 28 58 58"><path d="M52 50c3-5 11-3 11 4s-8 12-16 9-9-16-1-22 22-3 25 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="face" viewBox="0 0 100 100"><circle cx="50" cy="52" r="36" fill="#FDDDA0"/><path d="M17 38q33-16 66 0l-2 12q-31-12-62 0z" fill="#F5A6C1" stroke="#3b2b33" stroke-width="2"/><g class="eyes" fill="#3b2b33"><ellipse cx="40" cy="62" rx="2.8" ry="4"/><ellipse cx="60" cy="62" rx="2.8" ry="4"/></g><g fill="#F5A6C1" opacity=".7"><ellipse cx="32" cy="70" rx="5" ry="3"/><ellipse cx="68" cy="70" rx="5" ry="3"/></g><path d="M45 71q5 4 10 0" fill="none" stroke="#3b2b33" stroke-width="2" stroke-linecap="round"/></symbol>
-</defs></svg>
 
-<div class="sheet"><div id="stage" aria-live="polite"></div></div>
+<!-- Pustaka ornamen (SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sun" viewBox="0 0 100 100">
+      <g fill="#F5A6C1"><ellipse cx="50" cy="17" rx="9" ry="16"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(36 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(72 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(108 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(144 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(180 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(216 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(252 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(288 50 50)"/><ellipse cx="50" cy="17" rx="9" ry="16" transform="rotate(324 50 50)"/></g>
+      <circle cx="50" cy="50" r="28" fill="#FFE69A"/>
+      <g class="eyes" fill="#7a4a35"><circle cx="41" cy="47" r="2.6"/><circle cx="59" cy="47" r="2.6"/></g>
+      <g fill="#F5A6C1"><ellipse cx="35" cy="55" rx="5" ry="3"/><ellipse cx="65" cy="55" rx="5" ry="3"/></g>
+      <path d="M46 56q4 4 8 0" fill="none" stroke="#7a4a35" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 100 100">
+      <polygon points="50,12 61.2,34.6 86.1,38.2 68.1,55.9 72.3,80.7 50,69 27.7,80.7 31.9,55.9 13.9,38.2 38.8,34.6" fill="#F5A6C1" stroke="#F5A6C1" stroke-width="9" stroke-linejoin="round"/>
+      <g fill="#fff"><ellipse cx="38" cy="46" rx="4.5" ry="3.4"/><ellipse cx="62" cy="46" rx="4.5" ry="3.4"/></g>
+      <g fill="#7a4a35"><circle cx="40" cy="43" r="1.5"/><circle cx="60" cy="43" r="1.5"/></g>
+      <path d="M44 58q6 5 12 0" fill="none" stroke="#7a4a35" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="swirl" viewBox="26 28 58 58">
+      <path d="M52 50c3-5 11-3 11 4s-8 12-16 9-9-16-1-22 22-3 25 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="face" viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="36" fill="#FDDDA0"/>
+      <path d="M17 38q33-16 66 0l-2 12q-31-12-62 0z" fill="#F5A6C1" stroke="#3b2b33" stroke-width="2"/>
+      <g class="eyes" fill="#3b2b33"><ellipse cx="40" cy="62" rx="2.8" ry="4"/><ellipse cx="60" cy="62" rx="2.8" ry="4"/></g>
+      <g fill="#F5A6C1" opacity=".7"><ellipse cx="32" cy="70" rx="5" ry="3"/><ellipse cx="68" cy="70" rx="5" ry="3"/></g>
+      <path d="M45 71q5 4 10 0" fill="none" stroke="#3b2b33" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
 
-<div aria-hidden="true">
+<!-- Ornamen sudut (tetap di layar) -->
+<div class="corners" aria-hidden="true">
   <svg class="orn sun tl float"><use href="#sun"/></svg>
   <svg class="orn star tr float f2"><use href="#star"/></svg>
   <svg class="orn star bl float f3"><use href="#star"/></svg>
@@ -104,89 +52,25 @@ p{font-size:clamp(16px,3.6vw,20px);line-height:1.6;max-width:34ch;color:var(--br
   <div class="orn swirls sr float f3"><svg style="color:#FFC978"><use href="#swirl"/></svg><svg style="color:#F5A6C1"><use href="#swirl"/></svg><svg style="color:#83B9D5"><use href="#swirl"/></svg></div>
 </div>
 
-<div id="top"><button class="music" id="musicBtn" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="musicLabel">Putar lagu kita</span></button><div id="dots" aria-label="Pilih bulan"></div></div>
-<div id="nav"><button id="prev" type="button" aria-label="Sebelumnya">←</button><span id="cnt"></span><button id="next" type="button" aria-label="Berikutnya">→</button></div>
+<div class="sheet deck">
+  <a class="skip" href="#stage">Lewati ke isi</a>
+  <nav class="months topnav" id="months" aria-label="Pilih bulan" hidden></nav>
+  <main id="stage" aria-live="polite"></main>
+  <div class="dock" id="dock">
+    <button type="button" id="prevBtn" aria-label="Halaman sebelumnya">← Sebelumnya</button>
+    <span id="dockLabel" class="dock-label"></span>
+    <button type="button" id="nextBtn" aria-label="Halaman berikutnya">Berikutnya →</button>
+  </div>
+</div>
 
-<script>
-/* ===== EDIT DI SINI =====
-   AUDIO_SRC : lagu kalian. Kalau file tidak ditemukan, otomatis pakai melodi kotak musik bawaan.
-   Tiap kenangan: [judul, tanggal, cerita, foto]. Foto = alamat gambar atau data: URI (boleh dikosongkan,
-   lalu ketuk bingkai untuk memilih foto dari perangkat). */
-const AUDIO_SRC="./assets/music/our-song.mp3";
-const M=[
-["Januari","Awal baru, harapan baru",[["Pembuka tahun","1 Jan","Tahun baru dimulai dengan kita. Ganti cerita ini dengan kenangan asli kalian ya ♡"],["Makan bareng pertama","14 Jan","Ceritakan hal-hal kecil yang bikin hari itu spesial."]]],
-["Februari","Bulan penuh rasa sayang",[["Hari kasih sayang","14 Feb","Siapa yang bikin kejutan, siapa yang salah tingkah?"],["Jalan sore","22 Feb","Foto sederhana, tapi hangatnya masih terasa."]]],
-["Maret","Hujan dan payung berdua",[["Teduh bareng","3 Mar","Hujan pun terasa seru kalau ada kamu."],["Kopi hangat","18 Mar","Obrolan panjang yang tidak ingin cepat selesai."]]],
-["April","Mekar pelan-pelan",[["Piknik kecil","6 Apr","Bekal sederhana, tawa yang besar."],["Selfie kocak","25 Apr","Hasil jepretan paling absurd, tapi paling disayang."]]],
-["Mei","Hangat dan cerah",[["Main ke pantai","9 Mei","Pasir, ombak, dan kita yang lupa waktu."],["Senja favorit","28 Mei","Langit sore yang ingin kita simpan."]]],
-["Juni","Manis seperti es krim",[["Es krim dua rasa","5 Jun","Siapa yang rebutan rasa cokelat?"],["Nonton bareng","20 Jun","Filmnya biasa saja, tapi malamnya istimewa."]]],
-["Juli","Petualangan dadakan",[["Rencana dadakan","4 Jul","Berangkat tanpa rencana, pulang bawa banyak cerita."],["Jajan pinggir jalan","19 Jul","Kenyang, senang, dan sedikit belepotan."]]],
-["Agustus","Ramai dan meriah",[["Lomba seru","17 Agu","Ketawa sampai perut sakit."],["Malam lampion","30 Agu","Harapan kecil yang kita bisikkan bersama."]]],
-["September","Pelan dan tenang",[["Hari santai","8 Sep","Tidak ke mana-mana, tapi tetap bahagia."],["Masak bareng","24 Sep","Dapur berantakan, hasilnya enak (katanya)."]]],
-["Oktober","Penuh kejutan",[["Kejutan kecil","10 Okt","Ada yang pura-pura lupa, ternyata menyiapkan sesuatu."],["Ngobrol sampai larut","27 Okt","Cerita demi cerita tanpa terasa pagi."]]],
-["November","Hangat di tengah dingin",[["Peluk hangat","7 Nov","Dingin di luar, hangat di sini."],["Foto kilat","21 Nov","Mukanya lucu semua, tidak ada yang mau hapus."]]],
-["Desember","Penutup yang manis",[["Rayakan akhir tahun","18 Des","Menutup tahun dengan syukur dan senyum."],["Janji tahun depan","31 Des","Masih banyak halaman yang ingin kita isi bersama ♡"]]]
-];
-/* ===== SELESAI ===== */
+<!-- Musik (satu-satunya pemutar; dipakai tombol ini & halaman Our Special Song) -->
+<button class="music" id="musicBtn" type="button" aria-pressed="false">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="musicLabel">Putar lagu kita</span>
+</button>
+<audio id="audio" src="./assets/music/our-song.mp3" loop preload="none"></audio>
 
-const $=s=>document.querySelector(s),st=$('#stage'),C=['#F5A6C1','#83B9D5','#FFC978','#FFE69A'];
-const S=[{t:'open'},{t:'intro'},{t:'music'}];
-M.forEach((m,mi)=>m[2].forEach((x,k)=>S.push({t:'mem',mi,k,n:m[2].length,x,m})));
-S.push({t:'end'});
-let i=0,first=true,playing=false,aud=AUDIO_SRC?Object.assign(new Audio(AUDIO_SRC),{loop:true}):null,ac,timer;
-$('#dots').innerHTML=M.map((m,j)=>`<button type="button" aria-label="${m[0]}" data-m="${j}"></button>`).join('');
-$('#dots').onclick=e=>{const b=e.target.closest('button');if(b)go(S.findIndex(s=>s.t=='mem'&&s.mi==+b.dataset.m)+0)};
-const ic=id=>`<svg viewBox="0 0 100 100"><use href="#${id}"/></svg>`;
-
-function view(s){
- if(s.t=='open')return `<p class="kicker">couple memory archive</p><h1 class="title">2026 NYA<br>KITAA <span class="heart">♡</span></h1><p class="lead">Dua belas bulan, banyak cerita, dan satu perjalanan yang ingin kita simpan selamanya.</p><button class="btn" data-go>Buka cerita kita ♡</button>`;
- if(s.t=='intro')return `<p class="intro-text">Setiap bulan punya cerita.<br>Setiap foto punya kenangan.<br>Dan setiap kenangan punya alasan untuk selalu diingat.</p><svg class="pop" data-h><use href="#sun"/></svg><button class="btn alt" data-go>Lihat arsip bulanan ↓</button>`;
- if(s.t=='music')return `<p class="kicker">sebelum melihat dokumentasinya</p><h2>Putar lagu kita dulu ya ♡</h2><div class="disc" id="disc" role="button" tabindex="0" aria-label="Putar atau jeda lagu">♪</div><p class="hint">Ketuk piringan hitamnya</p><button class="btn alt" data-go>Mulai lihat kenangan →</button>`;
- if(s.t=='end')return `<svg class="pop" data-h><use href="#sun"/></svg><p class="closing-text">Terima kasih sudah menjadi bagian dari setiap cerita di tahun ini.</p><p class="closing-text">Kalau suatu hari kita lupa bagaimana rasanya hari-hari itu, semoga foto-foto ini bisa mengingatkan kita kembali.</p><p style="color:var(--ink);font-weight:500">And I hope, there will be more chapters of us. <span class="heart">♡</span></p><button class="btn alt" data-first>Kembali ke arsip ↑</button>`;
- const [t,d,story,img]=s.x;
- return `<div class="mem"><div class="pol" style="--r:${(s.mi+s.k)%2?3:-3}deg" data-pol><div class="ph">${img?`<img src="${img}" alt="${t}">`:`<span>${ic(s.k?'star':'sun')}Ketuk untuk pasang fotomu</span>`}</div><div class="cap">${t}</div></div>
- <div class="txt"><h2 class="month-title">${s.m[0]}</h2><p class="month-count">${s.m[1]} · kenangan ${s.k+1} dari ${s.n}</p><p class="m-meta">${s.m[0]} · ${d}</p><h3>${t}</h3><p class="m-story">${story}</p></div></div>`;
-}
-function render(dir){
- const old=st.firstElementChild;
- if(old){old.className='slide '+(dir>0?'xn':'xp');setTimeout(()=>old.remove(),450)}
- const el=document.createElement('section');el.className='slide '+(first||dir>0?'n':'p');first=false;
- el.innerHTML=view(S[i]);st.append(el);
- $('#prev').disabled=i==0;$('#next').disabled=i==S.length-1;$('#cnt').textContent=(i+1)+' / '+S.length;
- const cm=S[i].t=='mem'?S[i].mi:S[i].t=='end'?99:-1;
- document.querySelectorAll('#dots button').forEach((b,j)=>b.className=j==cm?'on':j<cm?'done':'');
- const dc=$('#disc');if(dc)dc.classList.toggle('spin',playing);
-}
-function go(n,dir){if(n<0||n>=S.length||n==i)return;dir=dir||(n>i?1:-1);i=n;render(dir)}
-function burst(x,y,n=12){for(let j=0;j<n;j++){const h=document.createElement('span'),a=Math.random()*6.28,d=60+Math.random()*90;h.className='h';h.textContent=['♡','♥','✿','★'][j%4];h.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-40}px;--rot:${Math.random()*80-40}deg;--s:${16+Math.random()*16}px;--c:${C[j%4]}`;document.body.append(h);setTimeout(()=>h.remove(),1100)}}
-const pick=document.createElement('input');pick.type='file';pick.accept='image/*';let tgt,tS;
-pick.onchange=()=>{const f=pick.files[0];if(!f||!tgt)return;const r=new FileReader();r.onload=()=>{tgt.innerHTML=`<img src="${r.result}" alt="foto">`;tS.x[3]=r.result};r.readAsDataURL(f);pick.value=''};
-st.addEventListener('click',e=>{const t=e.target;
- if(t.closest('[data-go]')){burst(e.clientX,e.clientY);go(i+1)}
- else if(t.closest('[data-first]'))go(3);
- else if(t.closest('#disc'))toggle();
- else if(t.closest('[data-h]'))burst(e.clientX,e.clientY,16);
- else if(t.closest('[data-pol]')){const p=t.closest('[data-pol]');p.classList.remove('wig');void p.offsetWidth;p.classList.add('wig');burst(e.clientX,e.clientY);
-  const ph=p.querySelector('.ph');if(!ph.querySelector('img')){tgt=ph;tS=S[i];pick.click()}}});
-$('#prev').onclick=()=>go(i-1);$('#next').onclick=()=>go(i+1);
-addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(i+1);if(e.key=='ArrowLeft')go(i-1)});
-let sx=null;st.addEventListener('pointerdown',e=>sx=e.clientX);
-st.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>60)go(i+(d<0?1:-1))});
-
-/* musik */
-const mel=[523,659,784,659,880,784,659,587,523,659,784,1047,880,784,659,587],bass=[262,262,220,220,175,175,196,196];
-function note(f,v,dur){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}
-function synth(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let k=0;clearInterval(timer);timer=setInterval(()=>{note(mel[k%16],.12,1.1);if(k%2==0)note(bass[(k>>1)%8],.08,1.6);k++},420)}
-function ui(){$('#musicBtn').classList.toggle('on',playing);$('#musicBtn').setAttribute('aria-pressed',playing);$('#musicLabel').textContent=playing?'Lagu menyala ♪':'Putar lagu kita';const dc=$('#disc');if(dc)dc.classList.toggle('spin',playing)}
-function toggle(){
- playing=!playing;
- if(!playing){aud&&aud.pause();clearInterval(timer)}
- else if(aud){aud.play().catch(()=>{aud=null;if(playing)synth()})}
- else synth();
- ui();
-}
-$('#musicBtn').onclick=toggle;
-render(1);
-</script>
+<script src="./js/data.js"></script>
+<script src="./js/script.js"></script>
 </body>
 </html>
