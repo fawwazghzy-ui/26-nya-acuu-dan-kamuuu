@@ -35,16 +35,16 @@ const BIRTHDAY_MESSAGE = 'Selamat ulangg tahunn ya sayangg yang ke 18, sesuai ba
 
 /* Kalimat kecil di bawah nama bulan (boleh diubah) */
 const MONTH_SUBTITLES = {
-  januari: 'Awal dari banyak cerita yang akan kita simpan.',
-  februari: 'Hal-hal kecil yang ternyata begitu berarti.',
-  maret: 'Hari-hari manis yang ingin diulang lagi.',
-  april: 'Cerita sederhana yang membuat hari berbeda.',
-  mei: 'Lebih banyak tawa, lebih banyak cerita.',
-  juni: 'Momen kecil yang ingin diputar kembali.',
-  juli: 'Hari-hari hangat untuk dikenang.',
-  agustus: 'Tentang waktu yang kita luangkan bersama.',
-  september: 'Satu lagi bab yang penuh cerita.',
-  oktober: 'Hal sederhana yang menjadi istimewa.',
-  november: 'Sedikit lagi sebelum tahun berganti.',
-  desember: 'Menutup tahun dengan banyak rasa syukur.'
+  januari: 'Mengawali tahun 2026 ini, Kita ngapainn aja sihh?.',
+  februari: 'WOWW Februarii, katanyaaa ini bulan yang romantis yak.',
+  maret: 'Berlebarann bersamaa Sanahhh.',
+  april: 'Ini ceritanya Sanah nemeninn masa masa Fawwaz sebelum sebelum dapat kuliahnya.',
+  mei: 'Wah udah sampeee diakhir cerita bersama madrasah tercinta.',
+  juni: 'Menikmati masa mudaa ceritanya.',
+  juli: 'WOWWW Ada yang udahhh gedeee nichh.',
+  agustus: 'Mengabadikann kenangannn duluuu.',
+  september: 'Kali ini sedikit berbedaa.',
+  oktober: 'Kesibukan kita akhir akhir inii.',
+  november: 'Pamer dengan seragam kampus nya masing masing.',
+  desember: 'Samppeee jugaa di penghujungg tahunn inii.'
 };
