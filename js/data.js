@@ -73,7 +73,7 @@ const MEMORY_DATA = {
   /* AGUSTUS */
   agustus: {
     1: { title: ``, date: ``, time: ``, place: ``, story: `gemes dehhhh` },
-    2: { title: ``, date: ``, time: ``, place: ``, story: `dadah bundaaaa, sampai jumpa di lain waktu yaaa ` },
+    2: { title: ``, date: ``, time: ``, place: ``, story: `dadah bundaaaa, sampai jumpa di lain waktu yaaa` },
     3: { title: ``, date: ``, time: ``, place: ``, story: `Mankota terimakasihh banyak yaa sudah menjadi tempat kami membuat banyakk ceritaaa, doain kamii suksess suksess semuaaa heheehe` },
     4: { title: ``, date: ``, time: ``, place: ``, story: `cekrekkk cekrekkk` },
     5: { title: ``, date: ``, time: ``, place: ``, story: `lucuuu banget deehh` },
