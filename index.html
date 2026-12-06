@@ -52,70 +52,23 @@
   <div class="orn swirls sr float f3"><svg style="color:#FFC978"><use href="#swirl"/></svg><svg style="color:#F5A6C1"><use href="#swirl"/></svg><svg style="color:#83B9D5"><use href="#swirl"/></svg></div>
 </div>
 
-<div class="sheet">
-  <a class="skip" href="#arsip">Lewati ke arsip bulanan</a>
-
-  <!-- A. PEMBUKA -->
-  <header class="opening" id="pembuka">
-    <p class="kicker">couple memory archive</p>
-    <h1 class="title">2026 NYA<br>KITAA <span class="heart">♡</span></h1>
-    <p class="lead">Dua belas bulan, banyak cerita, dan satu perjalanan yang ingin kita simpan selamanya.</p>
-    <button class="btn" id="openBtn" type="button">Buka cerita kita ♡</button>
-  </header>
-
-  <!-- B. PENGANTAR -->
-  <section class="intro" id="pengantar" hidden aria-labelledby="introTitle">
-    <h2 id="introTitle" class="sr">Pengantar</h2>
-    <p class="intro-text">Setiap bulan punya cerita.<br>Setiap foto punya kenangan.<br>Dan setiap kenangan punya alasan untuk selalu diingat.</p>
-    <a class="btn alt" href="#arsip">Lihat arsip bulanan ↓</a>
-  </section>
-
-  <!-- C + D. ARSIP BULANAN -->
-  <main class="archive" id="arsip" hidden>
-    <nav class="months" id="months" aria-label="Pilih bulan"></nav>
-    <div class="month-head" id="monthHead">
-      <h2 id="monthTitle" class="month-title">Januari</h2>
-      <p id="monthSub" class="month-sub"></p>
-      <p id="monthCount" class="month-count"></p>
-    </div>
-    <div class="gallery" id="gallery" aria-live="polite"></div>
-  </main>
-
-  <!-- F. PENUTUP -->
-  <footer class="closing" id="penutup" hidden>
-    <svg class="c-orn float" aria-hidden="true"><use href="#sun"/></svg>
-    <p class="closing-text">Terima kasih sudah menjadi bagian dari setiap cerita di tahun ini.</p>
-    <p class="closing-text soft">Kalau suatu hari kita lupa bagaimana rasanya hari-hari itu, semoga foto-foto ini bisa mengingatkan kita kembali.</p>
-    <p class="closing-end">And I hope, there will be more chapters of us. <span class="heart">♡</span></p>
-    <svg class="c-orn float f2" aria-hidden="true"><use href="#star"/></svg>
-    <a class="btn alt" href="#arsip">Kembali ke arsip ↑</a>
-  </footer>
+<div class="sheet deck">
+  <a class="skip" href="#stage">Lewati ke isi</a>
+  <nav class="months topnav" id="months" aria-label="Pilih bulan" hidden></nav>
+  <main id="stage" aria-live="polite"></main>
+  <div class="dock" id="dock">
+    <button type="button" id="prevBtn" aria-label="Halaman sebelumnya">← Sebelumnya</button>
+    <span id="dockLabel" class="dock-label"></span>
+    <button type="button" id="nextBtn" aria-label="Halaman berikutnya">Berikutnya →</button>
+  </div>
 </div>
 
-<!-- Musik -->
+<!-- Musik (satu-satunya pemutar; dipakai tombol ini & halaman Our Special Song) -->
 <button class="music" id="musicBtn" type="button" aria-pressed="false">
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
   <span id="musicLabel">Putar lagu kita</span>
 </button>
 <audio id="audio" src="./assets/music/our-song.mp3" loop preload="none"></audio>
-
-<!-- E. MODAL KENANGAN -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
-  <div class="m-box">
-    <button class="m-close" id="mClose" type="button" aria-label="Tutup">×</button>
-    <div class="m-photo"><div class="frame static" id="mFrame"></div></div>
-    <div class="m-text">
-      <p class="m-meta"><span id="mMonth"></span> · <span id="mDate"></span></p>
-      <h3 id="mTitle"></h3>
-      <p id="mStory" class="m-story"></p>
-      <div class="m-nav">
-        <button type="button" id="mPrev" aria-label="Foto sebelumnya">← Sebelumnya</button>
-        <span id="mCount"></span>
-        <button type="button" id="mNext" aria-label="Foto berikutnya">Berikutnya →</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <script src="./js/data.js"></script>
 <script src="./js/script.js"></script>
