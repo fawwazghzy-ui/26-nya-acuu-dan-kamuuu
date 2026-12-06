@@ -150,7 +150,7 @@ const MEMORY_DATA = {
   /* DESEMBER — DAILY PAP SANAH */
   'desember/sanah': {
     1: { title: ``, date: ``, time: ``, place: ``, story: `ibuu pns ini gaesss` },
-    2: { title: ``, date: ``, time: ``, place: ``, story: `sanahh habis apel pagi di kantor gubernur ` },
+    2: { title: ``, date: ``, time: ``, place: ``, story: `sanahh habis apel pagi di kantor gubernur` },
   },
 
   /* DESEMBER — DAILY PAP FAWWAZ */
